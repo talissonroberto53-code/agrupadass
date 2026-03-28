@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classes Agrupadas - Desbravadores</title>
+    <link rel="manifest" href="data:application/json;base64,ewogICJnameIjogIkNsYXNzZXMgQWdydXBhZGFzIiwKICAic2hvcnRfbmFtZSI6ICJDbGFzc2VzIiwKICAic3RhcnRfdXJsIjogIi4iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiMwMDMzNjYiCn0=">
+    <style>
+        :root { --primary: #003366; --accent: #ffcc00; --bg: #f4f4f9; --success: #2e7d32; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); margin: 0; padding-bottom: 90px; color: #333; }
+        header { background: var(--primary); color: white; padding: 1rem; text-align: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+        .filter-section { background: white; padding: 15px; border-bottom: 3px solid var(--accent); text-align: center; }
+        select { padding: 10px; width: 90%; max-width: 300px; border-radius: 8px; border: 1px solid #ccc; font-size: 1rem; }
+        .container { padding: 15px; max-width: 800px; margin: auto; }
+        .card { background: white; border-radius: 12px; padding: 15px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        h2 { color: var(--primary); border-bottom: 2px solid #eee; padding-bottom: 8px; margin-top: 0; font-size: 1.2rem; }
+        .req-item { display: none; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #f1f1f1; }
+        .req-item.visible { display: flex; }
+        input[type="checkbox"] { width: 22px; height: 22px; margin-right: 12px; cursor: pointer; accent-color: var(--success); flex-shrink: 0; }
+        label { font-size: 0.95rem; line-height: 1.4; cursor: pointer; }
+        .footer-nav { position: fixed; bottom: 0; width: 100%; background: white; padding: 15px; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); display: flex; justify-content: center; z-index: 1000; }
+        .btn-send { background: #25d366; color: white; border: none; padding: 12px 25px; border-radius: 30px; font-weight: bold; font-size: 1rem; cursor: pointer; box-shadow: 0 4px 12px rgba(37,211,102,0.4); width: 80%; }
+        .progress-container { background: #ddd; height: 8px; border-radius: 4px; margin-top: 10px; }
+        #progress-bar { background: var(--success); height: 100%; width: 0%; border-radius: 4px; transition: 0.5s; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1 style="margin:0; font-size: 1.3rem;">Classes Agrupadas</h1>
+    <div class="progress-container"><div id="progress-bar"></div></div>
+</header>
+
+<div class="filter-section">
+    <p style="margin:0 0 10px 0; font-weight:bold;">Selecione sua Idade:</p>
+    <select id="ageSelector" onchange="applyFilter()">
+        <option value="11">11 Anos (Amigo)</option>
+        <option value="12">12 Anos (Companheiro)</option>
+        <option value="13">13 Anos (Pesquisador)</option>
+        <option value="14">14 Anos (Pioneiro)</option>
+        <option value="15">15+ Anos (Excursionista/Guia)</option>
+    </select>
+</div>
+
+<div class="container" id="main-content">
+    </div>
+
+<div class="footer-nav">
+    <button class="btn-send" onclick="sendToLeader()">Enviar Progresso via WhatsApp</button>
+</div>
+
+<script>
+    // Banco de Dados baseado nas informações fornecidas
+    const requirements = [
+        { cat: "I - Gerais", text: "Ser membro ativo do Clube de Desbravadores", ages: [11,12,13,14,15] },
+        { cat: "I - Gerais", text: "Memorizar e explicar o voto e a lei", ages: [11,12,13,14,15] },
+        { cat: "I - Gerais", text: "Ilustrar de forma criativa o significado do Voto", ages: [11,12,13,14,15] },
+        { cat: "I - Gerais", text: "Compreensão da Lei (Representação, Debate ou Redação)", ages: [12,13,14,15] },
+        { cat: "I - Gerais", text: "Memorizar e entender o Alvo e o Lema JA", ages: [13,14,15] },
+        { cat: "I - Gerais", text: "Memorizar e explicar o Objetivo JA", ages: [14,15] },
+        { cat: "I - Gerais", text: "Voto de Fidelidade à Bíblia", ages: [15] },
+        { cat: "I - Gerais", text: "Leitura do Livro do Ano (conforme idade)", ages: [11,12,13,14,15] },
+        { cat: "I - Gerais", text: "Ler 'Vaso de Barro' e 'Caminho a Cristo'", ages: [11,12,13,14,15] },
+        
+        { cat: "II - Descoberta Espiritual", text: "Memorizar: Criação, 10 Pragas, 12 Tribos, 39 Livros AT", ages: [11,12,13,14,15] },
+        { cat: "II - Descoberta Espiritual", text: "Memorizar: 10 Mandamentos, 27 Livros NT", ages: [11,12,13,14,15] },
+        { cat: "II - Descoberta Espiritual", text: "Levítico 11 (Alimentos)", ages: [12,13,14,15] },
+        { cat: "II - Descoberta Espiritual", text: "Bem-Aventuranças", ages: [13,14,15] },
+        { cat: "II - Descoberta Espiritual", text: "12 Apóstolos e Fruto do Espírito", ages: [14,15] },
+        { cat: "II - Descoberta Espiritual", text: "3 Mensagens Angélicas, 7 Igrejas e Pedras Preciosas", ages: [15] },
+        
+        { cat: "VIII - Arte de Acampar", text: "Nós práticos (Simples, Cego, Direito, Lais de Guia, etc)", ages: [11,12,13,14,15] },
+        { cat: "VIII - Arte de Acampar", text: "Caminhada de 20km com pernoite", ages: [14,15] },
+        { cat: "VIII - Arte de Acampar", text: "Especialidade de Pioneirias", ages: [14,15] }
+        // ... Adicionar os demais conforme a lista enviada
+    ];
+
+    const leaderNumber = "5511963792327"; // COLOQUE O NÚMERO DO LÍDER AQUI (Ex: 5511963791327)
+
+    function init() {
+        const container = document.getElementById('main-content');
+        const cats = [...new Set(requirements.map(r => r.cat))];
+        
+        cats.forEach(cat => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `<h2>${cat}</h2>`;
+            
+            requirements.filter(r => r.cat === cat).forEach((req, i) => {
+                const id = `req-${cat.replace(/\s/g, '')}-${i}`;
+                const div = document.createElement('div');
+                div.className = 'req-item';
+                div.dataset.ages = req.ages.join(',');
+                div.innerHTML = `
+                    <input type="checkbox" id="${id}" onchange="saveProgress('${id}')">
+                    <label for="${id}">${req.text}</label>
+                `;
+                card.appendChild(div);
+            });
+            container.appendChild(card);
+        });
+        loadSaved();
+        applyFilter();
+    }
+
+    function applyFilter() {
+        const selectedAge = parseInt(document.getElementById('ageSelector').value);
+        localStorage.setItem('userAge', selectedAge);
+        
+        document.querySelectorAll('.req-item').forEach(item => {
+            const allowed = item.dataset.ages.split(',').map(Number);
+            if (allowed.includes(selectedAge)) {
+                item.classList.add('visible');
+            } else {
+                item.classList.remove('visible');
+            }
+        });
+        updateProgress();
+    }
+
+    function saveProgress(id) {
+        localStorage.setItem(id, document.getElementById(id).checked);
+        updateProgress();
+    }
+
+    function loadSaved() {
+        document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+            cb.checked = localStorage.getItem(cb.id) === 'true';
+        });
+        const savedAge = localStorage.getItem('userAge');
+        if (savedAge) document.getElementById('ageSelector').value = savedAge;
+    }
+
+    function updateProgress() {
+        const visible = document.querySelectorAll('.req-item.visible input');
+        const checked = document.querySelectorAll('.req-item.visible input:checked');
+        const percent = visible.length > 0 ? (checked.length / visible.length) * 100 : 0;
+        document.getElementById('progress-bar').style.width = percent + '%';
+    }
+
+    function sendToLeader() {
+        const name = prompt("Digite seu nome completo:");
+        if (!name) return;
+        
+        const ageText = document.getElementById('ageSelector').options[document.getElementById('ageSelector').selectedIndex].text;
+        let message = `*RELATÓRIO DE CLASSE*\n*Desbravador:* ${name}\n*Classe:* ${ageText}\n\n*Requisitos Concluídos:*\n`;
+        
+        document.querySelectorAll('.req-item.visible input:checked').forEach(cb => {
+            message += `✅ ${cb.nextElementSibling.innerText}\n`;
+        });
+
+        const url = `https://wa.me/${leaderNumber}?text=${encodeURIComponent(message)}`;
+        window.open(url, '_blank');
+    }
+
+    init();
+</script>
+
+</body>
+</html>
